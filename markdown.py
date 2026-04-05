@@ -2,23 +2,23 @@
 import markdown as md
 from bottle import HTTPResponse
 import json
-from . import _hi
+from . import core
 
 def facilitate(hi_instance):
-    """Îª HtmlIllustrator ÊµÀýÌí¼Ó markdown Ö§³Ö"""
+    """Îª HtmlIllustrator Êµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ markdown Ö§ï¿½ï¿½"""
     
-    # ÆôÓÃ markdown äÖÈ¾Ïà¹ØµÄ¾²Ì¬ÎÄ¼þ
+    # ï¿½ï¿½ï¿½ï¿½ markdown ï¿½ï¿½È¾ï¿½ï¿½ØµÄ¾ï¿½Ì¬ï¿½Ä¼ï¿½
     hi_instance.enable('js', 'markdown-render.js')
     
-    # ´æ´¢ markdown ÄÚÈÝµÄ×Öµä£¬ÒÔ co Îª¼ü
+    # ï¿½æ´¢ markdown ï¿½ï¿½ï¿½Ýµï¿½ï¿½Öµä£¬ï¿½ï¿½ co Îªï¿½ï¿½
     hi_instance.markdown_contents = {}
     
-    # ×¢²á markdown API Â·ÓÉ
+    # ×¢ï¿½ï¿½ markdown API Â·ï¿½ï¿½
     def markdown_api_handler(request):
         co = request.query.get('co')
         if co and co in hi_instance.markdown_contents:
             content = hi_instance.markdown_contents.pop(co)
-            # ½« markdown ×ª»»Îª HTML
+            # ï¿½ï¿½ markdown ×ªï¿½ï¿½Îª HTML
             html_content = md.markdown(content)
             return HTTPResponse(
                 status=200,
@@ -30,22 +30,22 @@ def facilitate(hi_instance):
     
     hi_instance.addon_url['markdown/api'] = markdown_api_handler
     
-    # Ìí¼Ó printmd ·½·¨
+    # ï¿½ï¿½ï¿½ï¿½ printmd ï¿½ï¿½ï¿½ï¿½
     def printmd(self, content):
         self.curr_co += 1
         co = self.curr_co
         
-        # ´æ´¢ markdown ÄÚÈÝ
+        # ï¿½æ´¢ markdown ï¿½ï¿½ï¿½ï¿½
         self.markdown_contents[co] = content
         
-        # ´´½¨ markdown ²Ù×÷
+        # ï¿½ï¿½ï¿½ï¿½ markdown ï¿½ï¿½ï¿½ï¿½
         with self.lock:
-            op = _hi.ConsoleOperation('markdown', 'server', {
-                'content': '',  # Êµ¼ÊÄÚÈÝÍ¨¹ý API »ñÈ¡
+            op = core.ConsoleOperation('markdown', 'server', {
+                'content': '',  # Êµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Í¨ï¿½ï¿½ API ï¿½ï¿½È¡
                 'co': co,
                 'newline': '\n'
             })
             self.op_queue.put(op)
     
-    # ½« printmd ·½·¨°ó¶¨µ½ÊµÀý
+    # ï¿½ï¿½ printmd ï¿½ï¿½ï¿½ï¿½ï¿½ó¶¨µï¿½Êµï¿½ï¿½
     hi_instance.printmd = printmd.__get__(hi_instance, type(hi_instance))
